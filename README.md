@@ -1,0 +1,35 @@
+# Clinic Appointment System
+
+A simple appointment booking system for small clinics — book time slots, manage patients, and see the day's schedule at a glance.
+
+**Week 2** of [One new project every week on GitHub](https://github.com/mu-abdullahdev) — small, real, professional projects, one every week.
+
+## What it does
+
+- **Clinic details** — name, phone and opening hours, saved in the browser
+- **Book appointments** — patient name + phone, doctor, service, date and a 30-minute time slot (9:00 AM – 5:00 PM)
+- **No double bookings** — taken slots are greyed out and can't be picked again
+- **Today's schedule** — all of today's appointments in time order, with cancel
+- **Upcoming appointments** — everything booked for future dates
+- **Saved locally** — appointments and clinic details persist in the browser (localStorage), no server or account needed
+
+## How to use
+
+1. Open `index.html` in any browser — no build step, no install.
+2. Fill in your clinic name, phone and hours (saved automatically).
+3. Book an appointment: patient name, doctor, service, date, time slot → **Book appointment**.
+4. Cancel any appointment from the list when a patient calls to reschedule.
+
+## Tech
+
+Plain HTML / CSS / JS. Data lives in `localStorage`, so it works fully offline.
+
+## Week plan
+
+- **Day 1** — Setup + README, clinic details, booking form, today's + upcoming lists, no double bookings
+- **Day 2** — Patient list (repeat patients, history per patient)
+- **Day 3** — Search + filter appointments, edit an appointment
+- **Day 4** — Reminders view (tomorrow's appointments), print the day's schedule
+- **Day 5** — UI polish, mobile responsive, validation
+- **Day 6** — Demo data, final README
+- **Day 7** — Final test, fix bugs, mark complete

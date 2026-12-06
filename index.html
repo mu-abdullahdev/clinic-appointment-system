@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinic Appointment System</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">+</span>
+    <div>
+      <h1>Clinic Appointment System</h1>
+      <p>Simple booking for small clinics</p>
+    </div>
+  </div>
+  <span class="badge" id="todayBadge"></span>
+</header>
+
+<main class="layout">
+  <section class="card">
+    <h2>Your clinic</h2>
+    <label>Clinic name <input id="clinicName" placeholder="e.g. City Care Clinic" oninput="saveClinic()"></label>
+    <label>Phone <input id="clinicPhone" type="tel" placeholder="+92 300 1234567" oninput="saveClinic()"></label>
+    <label>Opening hours <input id="clinicHours" placeholder="e.g. Mon–Sat, 9:00 AM – 5:00 PM" oninput="saveClinic()"></label>
+  </section>
+
+  <section class="card">
+    <h2>Book an appointment</h2>
+    <label>Patient name <input id="patientName" placeholder="Patient full name"></label>
+    <label>Phone <input id="patientPhone" type="tel" placeholder="Patient phone number"></label>
+    <div class="row2">
+      <label>Doctor
+        <select id="doctorSelect"></select>
+      </label>
+      <label>Service
+        <select id="serviceSelect"></select>
+      </label>
+    </div>
+    <div class="row2">
+      <label>Date <input id="apptDate" type="date"></label>
+      <label>Time slot <select id="slotSelect"></select></label>
+    </div>
+    <p class="error" id="bookError" role="alert"></p>
+    <button class="btn-primary" id="bookBtn">Book appointment</button>
+  </section>
+
+  <section class="card wide">
+    <h2>Today's appointments <span class="muted" id="todayCount"></span></h2>
+    <p class="muted" id="todayEmpty">No appointments booked for today yet.</p>
+    <ul id="todayList" class="appt-list"></ul>
+  </section>
+
+  <section class="card wide">
+    <h2>Upcoming appointments</h2>
+    <p class="muted" id="upcomingEmpty">No upcoming appointments.</p>
+    <ul id="upcomingList" class="appt-list"></ul>
+  </section>
+</main>
+
+<footer>Week 2, Day 1 — Clinic Appointment System</footer>
+<script src="app.js"></script>
+</body>
+</html>
