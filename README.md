@@ -11,6 +11,9 @@ A simple appointment booking system for small clinics — book time slots, manag
 - **No double bookings** — taken slots are greyed out and can't be picked again
 - **Today's schedule** — all of today's appointments in time order, with cancel
 - **Upcoming appointments** — everything booked for future dates
+- **Patient list** — repeat patients grouped by name + phone, with visit count, last visit and a full per-patient visit history; one click re-books the same patient
+- **Search + filter** — find any appointment by patient name or phone, filter by doctor, or by today / upcoming / past
+- **Edit appointments** — change the patient, doctor, service, date or time of any booking; the slot it already holds stays free for it, and double-booking is still blocked
 - **Saved locally** — appointments and clinic details persist in the browser (localStorage), no server or account needed
 
 ## How to use
@@ -18,7 +21,8 @@ A simple appointment booking system for small clinics — book time slots, manag
 1. Open `index.html` in any browser — no build step, no install.
 2. Fill in your clinic name, phone and hours (saved automatically).
 3. Book an appointment: patient name, doctor, service, date, time slot → **Book appointment**.
-4. Cancel any appointment from the list when a patient calls to reschedule.
+4. Open the **Patients** section to see every patient, their visit history and repeat-visit badge — click a patient to expand their history, or **Book again** to pre-fill a new appointment for them.
+5. Use **Find appointments** to search by name or phone, or filter by doctor and date. Click **Edit** on any appointment to change its details, or **Cancel** to remove it.
 
 ## Tech
 

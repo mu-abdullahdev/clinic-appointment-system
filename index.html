@@ -47,6 +47,49 @@
   </section>
 
   <section class="card wide">
+    <h2>Find appointments</h2>
+    <div class="row3">
+      <label>Search <input id="searchInput" placeholder="Patient name or phone"></label>
+      <label>Doctor
+        <select id="filterDoctor"></select>
+      </label>
+      <label>When
+        <select id="filterDate">
+          <option value="all">All dates</option>
+          <option value="today">Today</option>
+          <option value="upcoming">Upcoming</option>
+          <option value="past">Past</option>
+        </select>
+      </label>
+    </div>
+    <p class="muted" id="searchCount"></p>
+    <ul id="searchList" class="appt-list"></ul>
+  </section>
+
+  <section class="card wide hidden" id="editCard">
+    <h2>Edit appointment <span class="muted" id="editSummary"></span></h2>
+    <label>Patient name <input id="editPatient" placeholder="Patient full name"></label>
+    <label>Phone <input id="editPhone" type="tel" placeholder="Patient phone number"></label>
+    <div class="row2">
+      <label>Doctor
+        <select id="editDoctor"></select>
+      </label>
+      <label>Service
+        <select id="editService"></select>
+      </label>
+    </div>
+    <div class="row2">
+      <label>Date <input id="editDate" type="date"></label>
+      <label>Time slot <select id="editSlot"></select></label>
+    </div>
+    <p class="error" id="editError" role="alert"></p>
+    <div class="row2">
+      <button class="btn-primary" id="saveEditBtn">Save changes</button>
+      <button class="btn-secondary" id="cancelEditBtn">Cancel edit</button>
+    </div>
+  </section>
+
+  <section class="card wide">
     <h2>Today's appointments <span class="muted" id="todayCount"></span></h2>
     <p class="muted" id="todayEmpty">No appointments booked for today yet.</p>
     <ul id="todayList" class="appt-list"></ul>
@@ -57,9 +100,15 @@
     <p class="muted" id="upcomingEmpty">No upcoming appointments.</p>
     <ul id="upcomingList" class="appt-list"></ul>
   </section>
+
+  <section class="card wide">
+    <h2>Patients <span class="muted" id="patientCount"></span></h2>
+    <p class="muted" id="patientsEmpty">No patients yet — book an appointment to add one.</p>
+    <ul id="patientList" class="patient-list"></ul>
+  </section>
 </main>
 
-<footer>Week 2, Day 1 — Clinic Appointment System</footer>
+<footer>Week 2, Day 3 — Clinic Appointment System</footer>
 <script src="app.js"></script>
 </body>
 </html>
