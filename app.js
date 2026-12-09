@@ -1,7 +1,9 @@
-// Clinic Appointment System — Week 2, Day 3
+// Clinic Appointment System — Week 2, Day 4
 // Plain HTML/CSS/JS. Appointments are stored in the browser (localStorage).
 // Patients are derived from appointments: same name + phone = one patient.
 // Day 3 adds: search + filter appointments, and editing an appointment.
+// Day 4 adds: tomorrow's reminders view (with copyable messages) and
+// printing today's schedule (print-only section, @media print).
 
 var DOCTORS = ["Dr. Ayesha Khan — General Physician", "Dr. Bilal Ahmed — Dentist", "Dr. Sara Malik — Pediatrician"];
 var SERVICES = ["General Consultation (30 min)", "Follow-up Visit (15 min)", "Dental Checkup (30 min)", "Vaccination (15 min)", "Lab Test Referral (15 min)"];
@@ -20,11 +22,27 @@ function todayISO() {
   var d = new Date();
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
+function tomorrowISO() {
+  var d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
 function fmtTime(mins) {
   var h = Math.floor(mins / 60), m = mins % 60;
   var ampm = h >= 12 ? "PM" : "AM";
   var h12 = h % 12 === 0 ? 12 : h % 12;
   return h12 + ":" + String(m).padStart(2, "0") + " " + ampm;
+}
+// "9:30 AM" -> 570. String comparison would put "10:30 AM" before "9:30 AM",
+// so time order needs real minutes.
+function timeToMins(t) {
+  var m = /(\d+):(\d+)\s*(AM|PM)/i.exec(t || "");
+  if (!m) return 0;
+  var h = parseInt(m[1], 10) % 12 + (m[3].toUpperCase() === "PM" ? 12 : 0);
+  return h * 60 + parseInt(m[2], 10);
+}
+function byDateTime(a, b) {
+  return a.date === b.date ? timeToMins(a.time) - timeToMins(b.time) : a.date.localeCompare(b.date);
 }
 function esc(s) {
   return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -79,9 +97,7 @@ function refreshSlots() {
 }
 
 function renderLists() {
-  var all = loadAppointments().slice().sort(function (a, b) {
-    return (a.date + a.time).localeCompare(b.date + b.time);
-  });
+  var all = loadAppointments().slice().sort(byDateTime);
   var today = todayISO();
   var todays = all.filter(function (a) { return a.date === today; });
   var upcoming = all.filter(function (a) { return a.date > today; });
@@ -95,6 +111,91 @@ function renderLists() {
   $("upcomingList").innerHTML = upcoming.map(apptRow).join("");
   renderPatients();
   renderSearch();
+  renderReminders();
+  renderPrintSchedule();
+}
+
+// ---- Tomorrow's reminders (Day 4) ----
+// One reminder line per appointment booked for tomorrow, so the clinic can
+// call or message each patient the day before.
+function reminderText(a) {
+  var clinic = loadClinic();
+  var name = clinic.name || "the clinic";
+  return "Reminder: Hi " + a.patient + ", this is " + name + " — your appointment is tomorrow (" +
+    a.date + ") at " + a.time + " with " + a.doctor + " (" + a.service + ")." +
+    (a.phone ? " Reply to confirm." : "");
+}
+
+function renderReminders() {
+  var tomorrow = tomorrowISO();
+  var list = loadAppointments().filter(function (a) { return a.date === tomorrow; })
+    .sort(function (a, b) { return timeToMins(a.time) - timeToMins(b.time); });
+  $("reminderDate").textContent = new Date(tomorrow + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("reminderCount").textContent = list.length ? "(" + list.length + ")" : "";
+  $("reminderEmpty").style.display = list.length ? "none" : "";
+  $("copyRemindersBtn").classList.toggle("hidden", !list.length);
+  $("reminderList").innerHTML = list.map(function (a) {
+    return "<li><span class=\"appt-time\">" + esc(a.time) + "</span>" +
+      "<span class=\"appt-info\"><b>" + esc(a.patient) + "</b>" +
+      "<span>" + esc(a.doctor) + " · " + esc(a.service) + (a.phone ? " · " + esc(a.phone) : "") + "</span></span>" +
+      "<span class=\"appt-actions\"><button class=\"btn-edit\" onclick=\"copyOneReminder(" + a.id + ")\">Copy</button></span></li>";
+  }).join("");
+}
+
+function copyText(text, doneMsg) {
+  var status = $("copyStatus");
+  function done() { status.textContent = doneMsg; }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { fallbackCopy(text); done(); });
+  } else {
+    fallbackCopy(text);
+    done();
+  }
+}
+// Fallback for browsers without the async clipboard API.
+function fallbackCopy(text) {
+  var ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function copyOneReminder(id) {
+  var a = loadAppointments().filter(function (x) { return x.id === id; })[0];
+  if (!a) return;
+  copyText(reminderText(a), "Reminder copied — paste it into WhatsApp or SMS.");
+}
+
+function copyReminders() {
+  var tomorrow = tomorrowISO();
+  var list = loadAppointments().filter(function (a) { return a.date === tomorrow; })
+    .sort(function (a, b) { return timeToMins(a.time) - timeToMins(b.time); });
+  if (!list.length) return;
+  copyText(list.map(reminderText).join("\n\n"), list.length + " reminder" + (list.length === 1 ? "" : "s") + " copied — paste them into WhatsApp or SMS.");
+}
+
+// ---- Print today's schedule (Day 4) ----
+// Fills the print-only section (#printSchedule, hidden on screen) with
+// today's appointments in time order, then opens the print dialog.
+function renderPrintSchedule() {
+  var clinic = loadClinic();
+  var today = todayISO();
+  var list = loadAppointments().filter(function (a) { return a.date === today; })
+    .sort(function (a, b) { return timeToMins(a.time) - timeToMins(b.time); });
+  $("printClinicName").textContent = clinic.name || "Clinic";
+  $("printClinicMeta").textContent = [clinic.phone, clinic.hours].filter(Boolean).join(" · ");
+  $("printDateHeading").textContent = "Schedule for " + new Date(today + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  $("printRows").innerHTML = list.map(function (a) {
+    return "<tr><td>" + esc(a.time) + "</td><td>" + esc(a.patient) + "</td><td>" + esc(a.phone || "—") + "</td><td>" + esc(a.doctor) + "</td><td>" + esc(a.service) + "</td></tr>";
+  }).join("");
+  $("printEmpty").textContent = list.length ? "" : "No appointments booked for today.";
+}
+
+function printToday() {
+  renderPrintSchedule();
+  window.print();
 }
 
 // ---- Search + filter (Day 3) ----
@@ -118,9 +219,7 @@ function renderSearch() {
   var doctor = $("filterDoctor").value;
   var when = $("filterDate").value;
   var filtering = q !== "" || doctor !== "all" || when !== "all";
-  var all = loadAppointments().slice().sort(function (a, b) {
-    return (a.date + a.time).localeCompare(b.date + b.time);
-  });
+  var all = loadAppointments().slice().sort(byDateTime);
   var hits = filtering ? all.filter(function (a) { return searchMatches(a, q, doctor, when); }) : [];
   $("searchCount").textContent = filtering
     ? (hits.length ? hits.length + (hits.length === 1 ? " appointment found" : " appointments found") : "No appointments match — try a different name, phone or filter.")
@@ -214,7 +313,7 @@ function buildPatients() {
   });
   var list = Object.keys(map).map(function (k) { return map[k]; });
   list.forEach(function (p) {
-    p.visits.sort(function (x, y) { return (y.date + y.time).localeCompare(x.date + x.time); });
+    p.visits.sort(function (x, y) { return byDateTime(y, x); });
   });
   // Most recently seen patient first.
   list.sort(function (x, y) {
@@ -334,6 +433,8 @@ function init() {
   $("searchInput").addEventListener("input", renderSearch);
   $("filterDoctor").addEventListener("change", renderSearch);
   $("filterDate").addEventListener("change", renderSearch);
+  $("printTodayBtn").addEventListener("click", printToday);
+  $("copyRemindersBtn").addEventListener("click", copyReminders);
   renderLists();
 }
 

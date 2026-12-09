@@ -93,6 +93,16 @@
     <h2>Today's appointments <span class="muted" id="todayCount"></span></h2>
     <p class="muted" id="todayEmpty">No appointments booked for today yet.</p>
     <ul id="todayList" class="appt-list"></ul>
+    <button class="btn-secondary" id="printTodayBtn">Print today's schedule</button>
+  </section>
+
+  <section class="card wide">
+    <h2>Tomorrow's reminders <span class="muted" id="reminderCount"></span></h2>
+    <p class="muted" id="reminderDate"></p>
+    <p class="muted" id="reminderEmpty">Nothing booked for tomorrow — no reminders to send.</p>
+    <ul id="reminderList" class="appt-list"></ul>
+    <button class="btn-secondary hidden" id="copyRemindersBtn">Copy reminder messages</button>
+    <p class="muted" id="copyStatus" role="status"></p>
   </section>
 
   <section class="card wide">
@@ -108,7 +118,20 @@
   </section>
 </main>
 
-<footer>Week 2, Day 3 — Clinic Appointment System</footer>
+<footer>Week 2, Day 4 — Clinic Appointment System</footer>
 <script src="app.js"></script>
 </body>
 </html>
+
+<!-- Print-only schedule: hidden on screen, shown when printing. -->
+<section id="printSchedule" aria-hidden="true">
+  <h1 id="printClinicName">Clinic</h1>
+  <p id="printClinicMeta"></p>
+  <h2 id="printDateHeading"></h2>
+  <table>
+    <thead><tr><th>Time</th><th>Patient</th><th>Phone</th><th>Doctor</th><th>Service</th></tr></thead>
+    <tbody id="printRows"></tbody>
+  </table>
+  <p id="printEmpty"></p>
+  <p class="print-foot">Printed from the Clinic Appointment System</p>
+</section>

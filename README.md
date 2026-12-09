@@ -14,6 +14,8 @@ A simple appointment booking system for small clinics — book time slots, manag
 - **Patient list** — repeat patients grouped by name + phone, with visit count, last visit and a full per-patient visit history; one click re-books the same patient
 - **Search + filter** — find any appointment by patient name or phone, filter by doctor, or by today / upcoming / past
 - **Edit appointments** — change the patient, doctor, service, date or time of any booking; the slot it already holds stays free for it, and double-booking is still blocked
+- **Tomorrow's reminders** — tomorrow's appointments in time order, with a copyable reminder message per patient (or all at once) to paste into WhatsApp or SMS
+- **Print today's schedule** — one click prints a clean A4 list of today's appointments (time, patient, phone, doctor, service) with the clinic name on top; nothing else on the page is printed
 - **Saved locally** — appointments and clinic details persist in the browser (localStorage), no server or account needed
 
 ## How to use
@@ -23,6 +25,8 @@ A simple appointment booking system for small clinics — book time slots, manag
 3. Book an appointment: patient name, doctor, service, date, time slot → **Book appointment**.
 4. Open the **Patients** section to see every patient, their visit history and repeat-visit badge — click a patient to expand their history, or **Book again** to pre-fill a new appointment for them.
 5. Use **Find appointments** to search by name or phone, or filter by doctor and date. Click **Edit** on any appointment to change its details, or **Cancel** to remove it.
+6. Check **Tomorrow's reminders** each evening — copy a patient's reminder message (or all of them) and paste it into WhatsApp or SMS.
+7. Click **Print today's schedule** for a clean A4 printout of the day's appointments to keep at the reception desk.
 
 ## Tech
 
@@ -33,7 +37,7 @@ Plain HTML / CSS / JS. Data lives in `localStorage`, so it works fully offline.
 - **Day 1** — Setup + README, clinic details, booking form, today's + upcoming lists, no double bookings
 - **Day 2** — Patient list (repeat patients, history per patient)
 - **Day 3** — Search + filter appointments, edit an appointment
-- **Day 4** — Reminders view (tomorrow's appointments), print the day's schedule
+- **Day 4** — Reminders view (tomorrow's appointments), print the day's schedule ✅
 - **Day 5** — UI polish, mobile responsive, validation
 - **Day 6** — Demo data, final README
 - **Day 7** — Final test, fix bugs, mark complete

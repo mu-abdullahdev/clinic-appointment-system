@@ -61,6 +61,23 @@ input:focus, select:focus { outline: 2px solid var(--teal); outline-offset: 1px;
 .patient-history { margin: 12px 0 4px 52px; padding: 12px 14px; background: #f9fafb; border: 1px solid var(--line); border-radius: 10px; }
 .patient-history h3 { margin: 0 0 4px; font-size: 14px; }
 footer { text-align: center; color: var(--muted); font-size: 13px; padding: 18px 12px 28px; }
+#copyStatus { min-height: 18px; margin: 8px 0 0; color: var(--teal); font-weight: 600; }
+
+/* Print-only schedule (Day 4): hidden on screen, the ONLY thing printed. */
+#printSchedule { display: none; }
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; }
+  body > * { display: none !important; }
+  #printSchedule { display: block !important; font-size: 13px; color: #000; }
+  #printSchedule h1 { margin: 0; font-size: 20px; color: var(--teal); }
+  #printSchedule p { margin: 4px 0 12px; color: #333; }
+  #printSchedule h2 { font-size: 15px; margin: 12px 0 10px; border-bottom: 2px solid var(--teal); padding-bottom: 6px; }
+  #printSchedule table { width: 100%; border-collapse: collapse; }
+  #printSchedule th, #printSchedule td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #ccc; }
+  #printSchedule th { background: #f0fdfa; }
+  #printSchedule .print-foot { margin-top: 16px; font-size: 11px; color: #666; }
+}
 @media (max-width: 640px) {
   .layout { grid-template-columns: 1fr; padding: 14px; }
   .row2 { grid-template-columns: 1fr; }
