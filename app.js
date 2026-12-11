@@ -1,9 +1,16 @@
-// Clinic Appointment System — Week 2, Day 4
+// Clinic Appointment System — Week 2, Day 6
 // Plain HTML/CSS/JS. Appointments are stored in the browser (localStorage).
 // Patients are derived from appointments: same name + phone = one patient.
 // Day 3 adds: search + filter appointments, and editing an appointment.
 // Day 4 adds: tomorrow's reminders view (with copyable messages) and
 // printing today's schedule (print-only section, @media print).
+// Day 5 adds: shared validation for booking + editing (name/phone/date/slot),
+// past time slots disabled for today, per-field error marking with live
+// re-check, success messages, and a fix to the patient sort (it compared
+// time strings, so "10:30 AM" sorted before "9:30 AM").
+// Day 6 adds: demo data — one click loads sample appointments (today,
+// tomorrow, a repeat patient, a past visit) so every feature can be tried
+// at once; clearing it removes only the demo appointments, never real ones.
 
 var DOCTORS = ["Dr. Ayesha Khan — General Physician", "Dr. Bilal Ahmed — Dentist", "Dr. Sara Malik — Pediatrician"];
 var SERVICES = ["General Consultation (30 min)", "Follow-up Visit (15 min)", "Dental Checkup (30 min)", "Vaccination (15 min)", "Lab Test Referral (15 min)"];
@@ -88,12 +95,59 @@ function bookedSlots(date, excludeId) {
 function refreshSlots() {
   var date = $("apptDate").value;
   var taken = date ? bookedSlots(date) : {};
+  var now = new Date();
   var opts = [];
   for (var t = SLOT_START; t < SLOT_END; t += SLOT_STEP) {
     var label = fmtTime(t);
-    opts.push("<option value=\"" + label + "\"" + (taken[label] ? " disabled" : "") + ">" + label + (taken[label] ? " — booked" : "") + "</option>");
+    var why = slotUnavailable(date, t, taken[label], now);
+    opts.push("<option value=\"" + label + "\"" + (why ? " disabled" : "") + ">" + label + (why ? " — " + why : "") + "</option>");
   }
   $("slotSelect").innerHTML = opts.join("");
+}
+
+// ---- Validation (Day 5) ----
+// One shared check for booking and editing, so both forms reject the same
+// bad input in the same words. Returns the first problem, or null if valid.
+function validatePatient(name) {
+  if (!name) return "Please enter the patient name.";
+  if (name.length < 2) return "Patient name looks too short.";
+  if (!/[A-Za-z]/.test(name)) return "Patient name should contain letters, not just numbers.";
+  return null;
+}
+function validatePhone(phone) {
+  if (!phone) return null; // phone is optional
+  if (/[^0-9+\s\-()]/.test(phone)) return "Phone can only contain digits, spaces, +, - and ( ).";
+  var digits = phone.replace(/\D/g, "");
+  if (digits.length < 7) return "Phone number looks too short — enter at least 7 digits.";
+  if (digits.length > 15) return "Phone number looks too long — at most 15 digits.";
+  return null;
+}
+function validateBooking(patient, phone, date, time, excludeId) {
+  var e = validatePatient(patient) || validatePhone(phone);
+  if (e) return e;
+  if (!date) return "Please pick a date.";
+  if (date < todayISO()) return "Date cannot be in the past.";
+  if (!time) return "Please pick a free time slot.";
+  if (bookedSlots(date, excludeId)[time]) return "That slot is already booked — pick another.";
+  return null;
+}
+
+// Why a slot can't be picked: "booked", "passed" (earlier today), or null.
+function slotUnavailable(date, mins, taken, now) {
+  if (taken) return "booked";
+  if (date === todayISO() && mins <= now.getHours() * 60 + now.getMinutes()) return "passed";
+  return null;
+}
+
+// Red border on the field that failed validation; cleared as the user fixes it.
+function markInvalid(id, bad) { $(id).classList.toggle("field-error", !!bad); }
+function clearFieldErrorOnInput(ids, errEl) {
+  ids.forEach(function (id) {
+    $(id).addEventListener("input", function () {
+      markInvalid(id, false);
+      $(errEl).textContent = "";
+    });
+  });
 }
 
 function renderLists() {
@@ -198,6 +252,75 @@ function printToday() {
   window.print();
 }
 
+// ---- Demo data (Day 6) ----
+// Sample appointments relative to today, so the demo always works no
+// matter when it is loaded: today, tomorrow, a repeat patient (Ahmed Raza
+// appears 3 times, once in the past) and a past visit. Each demo
+// appointment is tagged demo: true, so "Clear demo data" can remove only
+// these and never touch appointments the user booked themselves.
+var DEMO_CLINIC = { name: "City Care Clinic", phone: "+92 21 34567890", hours: "Mon–Sat, 9:00 AM – 5:00 PM" };
+var DEMO_DOCTORS = [DOCTORS[0], DOCTORS[1], DOCTORS[2]];
+
+function isoPlus(days) {
+  var d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+function demoAppointments() {
+  // [days from today, time, patient, phone, doctor index, service index]
+  var rows = [
+    [-3, "10:00 AM", "Ahmed Raza",  "0300 1112233", 0, 0],
+    [-1, "11:30 AM", "Omar Farooq", "0321 4455667", 1, 2],
+    [0, "9:30 AM",   "Ahmed Raza",  "0300 1112233", 0, 1],
+    [0, "11:00 AM",  "Fatima Noor", "0333 7788990", 2, 3],
+    [0, "2:30 PM",   "Usman Tariq", "0301 2233445", 0, 0],
+    [1, "9:00 AM",   "Ahmed Raza",  "0300 1112233", 2, 1],
+    [1, "10:30 AM",  "Ayesha Siddiqui", "0345 6677889", 0, 0],
+    [1, "3:00 PM",   "Bilal Hussain", "0312 9900112", 1, 2],
+    [2, "10:00 AM",  "Fatima Noor", "0333 7788990", 1, 2],
+    [2, "1:00 PM",   "Zainab Ali",  "0308 3344556", 0, 4]
+  ];
+  var base = Date.now();
+  return rows.map(function (r, i) {
+    return {
+      id: base + i,
+      date: isoPlus(r[0]), time: r[1], patient: r[2], phone: r[3],
+      doctor: DEMO_DOCTORS[r[4]], service: SERVICES[r[5]],
+      demo: true
+    };
+  });
+}
+
+function loadDemoData() {
+  var list = loadAppointments().filter(function (a) { return !a.demo; });
+  var demo = demoAppointments();
+  saveAppointments(list.concat(demo));
+  // Fill in the sample clinic details only if the user hasn't set their own.
+  var clinic = loadClinic();
+  if (!clinic.name && !clinic.phone && !clinic.hours) {
+    localStorage.setItem(CLINIC_KEY, JSON.stringify(DEMO_CLINIC));
+    $("clinicName").value = DEMO_CLINIC.name;
+    $("clinicPhone").value = DEMO_CLINIC.phone;
+    $("clinicHours").value = DEMO_CLINIC.hours;
+  }
+  $("demoStatus").textContent = "Demo data loaded: " + demo.length + " sample appointments — try search, reminders and print. Loading again replaces them.";
+  refreshSlots();
+  renderLists();
+}
+
+function clearDemoData() {
+  var before = loadAppointments();
+  var kept = before.filter(function (a) { return !a.demo; });
+  var removed = before.length - kept.length;
+  saveAppointments(kept);
+  $("demoStatus").textContent = removed
+    ? "Demo data cleared (" + removed + " appointments removed). Your own bookings were kept."
+    : "No demo data to clear.";
+  refreshSlots();
+  renderLists();
+}
+
 // ---- Search + filter (Day 3) ----
 // Matches patient name or phone (case-insensitive, partial), plus an
 // optional doctor filter and a when-filter (today / upcoming / past).
@@ -231,10 +354,12 @@ function renderSearch() {
 function refreshEditSlots() {
   var date = $("editDate").value;
   var taken = date ? bookedSlots(date, editingId) : {};
+  var now = new Date();
   var opts = [];
   for (var t = SLOT_START; t < SLOT_END; t += SLOT_STEP) {
     var label = fmtTime(t);
-    opts.push("<option value=\"" + label + "\"" + (taken[label] ? " disabled" : "") + ">" + label + (taken[label] ? " — booked" : "") + "</option>");
+    var why = slotUnavailable(date, t, taken[label], now);
+    opts.push("<option value=\"" + label + "\"" + (why ? " disabled" : "") + ">" + label + (why ? " — " + why : "") + "</option>");
   }
   $("editSlot").innerHTML = opts.join("");
 }
@@ -250,7 +375,11 @@ function startEdit(id) {
   $("editService").value = a.service;
   $("editDate").value = a.date;
   $("editError").textContent = "";
-  refreshEditSlots();
+  $("editSuccess").textContent = "";
+  markInvalid("editPatient", false);
+  markInvalid("editPhone", false);
+  markInvalid("editDate", false);
+  markInvalid("editSlot", false);
   $("editSlot").value = a.time;
   $("editCard").classList.remove("hidden");
   $("editCard").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -272,11 +401,15 @@ function saveEdit() {
   var time = $("editSlot").value;
 
   if (editingId == null) { err.textContent = "No appointment is being edited."; return; }
-  if (!patient) { err.textContent = "Please enter the patient name."; return; }
-  if (!date) { err.textContent = "Please pick a date."; return; }
-  if (date < todayISO()) { err.textContent = "Date cannot be in the past."; return; }
-  if (!time) { err.textContent = "Please pick a free time slot."; return; }
-  if (bookedSlots(date, editingId)[time]) { err.textContent = "That slot is already booked — pick another."; return; }
+  var problem = validateBooking(patient, phone, date, time, editingId);
+  if (problem) {
+    err.textContent = problem;
+    markInvalid("editPatient", !!validatePatient(patient));
+    markInvalid("editPhone", !!validatePhone(phone));
+    markInvalid("editDate", !date || date < todayISO());
+    markInvalid("editSlot", !time || bookedSlots(date, editingId)[time]);
+    return;
+  }
 
   var list = loadAppointments();
   var a = list.filter(function (x) { return x.id === editingId; })[0];
@@ -288,9 +421,12 @@ function saveEdit() {
   a.date = date;
   a.time = time;
   saveAppointments(list);
-  cancelEdit();
+  $("editSuccess").textContent = "Updated: " + patient + " — " + date + " " + time + ".";
   refreshSlots();
   renderLists();
+  // Let the user see the confirmation, then close the edit card.
+  var id = editingId;
+  setTimeout(function () { if (editingId === id) cancelEdit(); }, 1200);
 }
 
 // ---- Patients (Day 2) ----
@@ -315,9 +451,11 @@ function buildPatients() {
   list.forEach(function (p) {
     p.visits.sort(function (x, y) { return byDateTime(y, x); });
   });
-  // Most recently seen patient first.
+  // Most recently seen patient first. (Day 5 fix: compare with byDateTime,
+  // not by joining date + time strings — "10:30 AM" sorts before "9:30 AM"
+  // as text, so the wrong patient came first.)
   list.sort(function (x, y) {
-    return (y.visits[0].date + y.visits[0].time).localeCompare(x.visits[0].date + x.visits[0].time);
+    return byDateTime(y.visits[0], x.visits[0]);
   });
   return list;
 }
@@ -389,11 +527,15 @@ function bookAppointment() {
   var date = $("apptDate").value;
   var time = $("slotSelect").value;
 
-  if (!patient) { err.textContent = "Please enter the patient name."; return; }
-  if (!date) { err.textContent = "Please pick a date."; return; }
-  if (date < todayISO()) { err.textContent = "Date cannot be in the past."; return; }
-  if (!time) { err.textContent = "Please pick a free time slot."; return; }
-  if (bookedSlots(date)[time]) { err.textContent = "That slot is already booked — pick another."; return; }
+  var problem = validateBooking(patient, phone, date, time, null);
+  if (problem) {
+    err.textContent = problem;
+    markInvalid("patientName", !!validatePatient(patient));
+    markInvalid("patientPhone", !!validatePhone(phone));
+    markInvalid("apptDate", !date || date < todayISO());
+    markInvalid("slotSelect", !time || bookedSlots(date)[time]);
+    return;
+  }
 
   var list = loadAppointments();
   list.push({
@@ -405,6 +547,8 @@ function bookAppointment() {
   saveAppointments(list);
   $("patientName").value = "";
   $("patientPhone").value = "";
+  ["patientName", "patientPhone", "apptDate", "slotSelect"].forEach(function (id) { markInvalid(id, false); });
+  $("bookSuccess").textContent = "Booked: " + patient + " — " + date + " " + time + " with " + $("doctorSelect").value + ".";
   refreshSlots();
   renderLists();
 }
@@ -427,6 +571,11 @@ function init() {
   refreshSlots();
   $("apptDate").addEventListener("change", refreshSlots);
   $("editDate").addEventListener("change", refreshEditSlots);
+  // Day 5: typing in a field clears its red border and the error message,
+  // and starting a new booking clears the old success line.
+  clearFieldErrorOnInput(["patientName", "patientPhone", "apptDate", "slotSelect"], "bookError");
+  clearFieldErrorOnInput(["editPatient", "editPhone", "editDate", "editSlot"], "editError");
+  $("patientName").addEventListener("input", function () { $("bookSuccess").textContent = ""; });
   $("bookBtn").addEventListener("click", bookAppointment);
   $("saveEditBtn").addEventListener("click", saveEdit);
   $("cancelEditBtn").addEventListener("click", cancelEdit);
@@ -435,6 +584,8 @@ function init() {
   $("filterDate").addEventListener("change", renderSearch);
   $("printTodayBtn").addEventListener("click", printToday);
   $("copyRemindersBtn").addEventListener("click", copyReminders);
+  $("loadDemoBtn").addEventListener("click", loadDemoData);
+  $("clearDemoBtn").addEventListener("click", clearDemoData);
   renderLists();
 }
 

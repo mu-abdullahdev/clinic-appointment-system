@@ -27,9 +27,20 @@
   </section>
 
   <section class="card">
+    <h2>Try it out</h2>
+    <p class="muted">See the app in action with sample appointments — today, tomorrow, a repeat patient and a past visit.</p>
+    <div class="row2">
+      <button class="btn-secondary" id="loadDemoBtn">Load demo data</button>
+      <button class="btn-secondary" id="clearDemoBtn">Clear demo data</button>
+    </div>
+    <p class="muted" id="demoStatus" role="status"></p>
+  </section>
+
+  <section class="card">
     <h2>Book an appointment</h2>
     <label>Patient name <input id="patientName" placeholder="Patient full name"></label>
-    <label>Phone <input id="patientPhone" type="tel" placeholder="Patient phone number"></label>
+    <label>Phone <input id="patientPhone" type="tel" placeholder="Patient phone number">
+      <small class="hint">Optional — 7–15 digits, e.g. +92 300 1234567</small></label>
     <div class="row2">
       <label>Doctor
         <select id="doctorSelect"></select>
@@ -43,6 +54,7 @@
       <label>Time slot <select id="slotSelect"></select></label>
     </div>
     <p class="error" id="bookError" role="alert"></p>
+    <p class="success" id="bookSuccess" role="status"></p>
     <button class="btn-primary" id="bookBtn">Book appointment</button>
   </section>
 
@@ -69,7 +81,8 @@
   <section class="card wide hidden" id="editCard">
     <h2>Edit appointment <span class="muted" id="editSummary"></span></h2>
     <label>Patient name <input id="editPatient" placeholder="Patient full name"></label>
-    <label>Phone <input id="editPhone" type="tel" placeholder="Patient phone number"></label>
+    <label>Phone <input id="editPhone" type="tel" placeholder="Patient phone number">
+      <small class="hint">Optional — 7–15 digits, e.g. +92 300 1234567</small></label>
     <div class="row2">
       <label>Doctor
         <select id="editDoctor"></select>
@@ -83,6 +96,7 @@
       <label>Time slot <select id="editSlot"></select></label>
     </div>
     <p class="error" id="editError" role="alert"></p>
+    <p class="success" id="editSuccess" role="status"></p>
     <div class="row2">
       <button class="btn-primary" id="saveEditBtn">Save changes</button>
       <button class="btn-secondary" id="cancelEditBtn">Cancel edit</button>
@@ -118,7 +132,7 @@
   </section>
 </main>
 
-<footer>Week 2, Day 4 — Clinic Appointment System</footer>
+<footer>Week 2, Day 6 — Clinic Appointment System</footer>
 <script src="app.js"></script>
 </body>
 </html>
