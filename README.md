@@ -2,7 +2,7 @@
 
 A simple appointment booking system for small clinics — book time slots, manage patients, and see the day's schedule at a glance. Open `index.html` in any browser and it just works: no build step, no install, no account.
 
-**Week 2** of [One new project every week on GitHub](https://github.com/mu-abdullahdev) — small, real, professional projects, one every week.
+**Week 2 — complete ✅** of [One new project every week on GitHub](https://github.com/mu-abdullahdev) — small, real, professional projects, one every week.
 
 ## Try the demo
 
@@ -62,4 +62,6 @@ Plain HTML / CSS / JS. Data lives in `localStorage`, so it works fully offline.
 - **Day 4** — Reminders view (tomorrow's appointments), print the day's schedule ✅
 - **Day 5** — UI polish, mobile responsive, validation ✅
 - **Day 6** — Demo data, final README ✅
-- **Day 7** — Final test, fix bugs, mark complete
+- **Day 7** — Final test, fix bugs, mark complete ✅
+
+Final test fixes: the edit form's time-slot list is now filled when an edit opens (saving an edit previously always failed), an appointment can be edited without moving it even after its date/time has passed, booking a time that has already passed today is rejected in validation as well as greyed out, and loading demo data skips sample appointments whose slot a real booking already holds instead of double-booking it.

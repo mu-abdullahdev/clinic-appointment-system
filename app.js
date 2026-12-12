@@ -1,4 +1,4 @@
-// Clinic Appointment System — Week 2, Day 6
+// Clinic Appointment System — Week 2, complete (Day 7)
 // Plain HTML/CSS/JS. Appointments are stored in the browser (localStorage).
 // Patients are derived from appointments: same name + phone = one patient.
 // Day 3 adds: search + filter appointments, and editing an appointment.
@@ -11,6 +11,12 @@
 // Day 6 adds: demo data — one click loads sample appointments (today,
 // tomorrow, a repeat patient, a past visit) so every feature can be tried
 // at once; clearing it removes only the demo appointments, never real ones.
+// Day 7 (final test) fixes: the edit form's time-slot list was never filled
+// when an edit opened, so saving an edit always failed; an appointment can
+// now be edited without moving it even if its date/time has already passed;
+// booking a time that has already passed today is rejected in validation
+// too (not just greyed out); and loading demo data no longer double-books
+// a slot a real appointment already holds.
 
 var DOCTORS = ["Dr. Ayesha Khan — General Physician", "Dr. Bilal Ahmed — Dentist", "Dr. Sara Malik — Pediatrician"];
 var SERVICES = ["General Consultation (30 min)", "Follow-up Visit (15 min)", "Dental Checkup (30 min)", "Vaccination (15 min)", "Lab Test Referral (15 min)"];
@@ -126,8 +132,18 @@ function validateBooking(patient, phone, date, time, excludeId) {
   var e = validatePatient(patient) || validatePhone(phone);
   if (e) return e;
   if (!date) return "Please pick a date.";
-  if (date < todayISO()) return "Date cannot be in the past.";
   if (!time) return "Please pick a free time slot.";
+  // Editing an appointment without moving it stays allowed even after its
+  // date/time has passed (e.g. fixing a name on a past visit).
+  var own = excludeId == null ? null :
+    loadAppointments().filter(function (a) { return a.id === excludeId; })[0];
+  var keepingOwnSlot = !!own && own.date === date && own.time === time;
+  if (!keepingOwnSlot && date < todayISO()) return "Date cannot be in the past.";
+  var now = new Date();
+  if (!keepingOwnSlot && date === todayISO() &&
+      timeToMins(time) <= now.getHours() * 60 + now.getMinutes()) {
+    return "That time has already passed today — pick a later slot.";
+  }
   if (bookedSlots(date, excludeId)[time]) return "That slot is already booked — pick another.";
   return null;
 }
@@ -294,7 +310,13 @@ function demoAppointments() {
 
 function loadDemoData() {
   var list = loadAppointments().filter(function (a) { return !a.demo; });
-  var demo = demoAppointments();
+  // Skip sample appointments whose slot a real booking already holds, so
+  // loading the demo can never double-book the clinic.
+  var held = {};
+  list.forEach(function (a) { held[a.date + "|" + a.time] = true; });
+  var allDemo = demoAppointments();
+  var demo = allDemo.filter(function (a) { return !held[a.date + "|" + a.time]; });
+  var skipped = allDemo.length - demo.length;
   saveAppointments(list.concat(demo));
   // Fill in the sample clinic details only if the user hasn't set their own.
   var clinic = loadClinic();
@@ -304,7 +326,9 @@ function loadDemoData() {
     $("clinicPhone").value = DEMO_CLINIC.phone;
     $("clinicHours").value = DEMO_CLINIC.hours;
   }
-  $("demoStatus").textContent = "Demo data loaded: " + demo.length + " sample appointments — try search, reminders and print. Loading again replaces them.";
+  $("demoStatus").textContent = "Demo data loaded: " + demo.length + " sample appointments" +
+    (skipped ? " (" + skipped + " skipped — those slots already have real bookings)" : "") +
+    " — try search, reminders and print. Loading again replaces them.";
   refreshSlots();
   renderLists();
 }
@@ -354,11 +378,15 @@ function renderSearch() {
 function refreshEditSlots() {
   var date = $("editDate").value;
   var taken = date ? bookedSlots(date, editingId) : {};
+  var own = editingId == null ? null :
+    loadAppointments().filter(function (a) { return a.id === editingId; })[0];
   var now = new Date();
   var opts = [];
   for (var t = SLOT_START; t < SLOT_END; t += SLOT_STEP) {
     var label = fmtTime(t);
     var why = slotUnavailable(date, t, taken[label], now);
+    // The appointment's own current slot stays selectable, even if passed.
+    if (own && own.date === date && own.time === label) why = null;
     opts.push("<option value=\"" + label + "\"" + (why ? " disabled" : "") + ">" + label + (why ? " — " + why : "") + "</option>");
   }
   $("editSlot").innerHTML = opts.join("");
@@ -380,6 +408,7 @@ function startEdit(id) {
   markInvalid("editPhone", false);
   markInvalid("editDate", false);
   markInvalid("editSlot", false);
+  refreshEditSlots();
   $("editSlot").value = a.time;
   $("editCard").classList.remove("hidden");
   $("editCard").scrollIntoView({ behavior: "smooth", block: "start" });
